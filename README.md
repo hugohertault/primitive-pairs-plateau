@@ -2,6 +2,10 @@
 
 Source, code and data of the paper by Hugo Hertault (December 2026).
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25092929.svg)](https://doi.org/10.5281/zenodo.25092929)
+
+The paper is archived on Zenodo: <https://doi.org/10.5281/zenodo.25092929> (DOI of all versions).
+
 Two integers drawn independently and uniformly are coprime with probability 6/π². The paper asks what remains of this
 number for the two degrees of a pair of maps that are neither independent nor uniform: two lattice O(3) sigma models
 on a torus, coupled by the constraint that the sum of their topological charge densities is positive on every triangle.
