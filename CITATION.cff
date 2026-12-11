@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "Coprime pairs of topological degrees: the density 6/π² without decorrelation"
+type: software
+authors:
+  - family-names: Hertault
+    given-names: Hugo
+repository-code: "https://github.com/hugohertault/primitive-pairs-plateau"
+date-released: 2026-12-11
+preferred-citation:
+  type: article
+  title: "Coprime pairs of topological degrees: the density 6/π² without decorrelation"
+  authors:
+    - family-names: Hertault
+      given-names: Hugo
+  year: 2026
+  doi: 10.5281/zenodo.25092929
+  url: "https://doi.org/10.5281/zenodo.25092929"
