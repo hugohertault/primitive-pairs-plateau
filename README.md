@@ -53,7 +53,7 @@ python3 code/mc_splittings.py --run 16 0.5 100000 1  # one run: L, beta, sweeps,
 ```
 
 The stored splitting runs are `L = 8` with `beta = 1, 1.5, 2, 3` (200000 sweeps) and `L = 12, 16` with
-`beta = 0.5, 1` (100000 sweeps), all with seed 1. The block runs were regenerated on a second machine and reproduce the
-stored file byte for byte.
+`beta = 0.5, 1` (100000 sweeps), all with seed 1. All runs were regenerated on a second machine from these seeds and
+reproduce the stored data exactly.
 
 To compile the paper: `cd paper && pdflatex primitive_pairs.tex` (twice).
