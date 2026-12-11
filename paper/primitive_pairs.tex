@@ -1,0 +1,879 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{observation}{Numerical observation}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Nprim}{N_{\rm prim}}
+\newcommand{\Gt}{\widetilde G}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\sd}{\operatorname{sd}}
+
+\title{Coprime pairs of topological degrees:\\ the density $6/\pi^2$ without decorrelation}
+\author{Hugo Hertault\thanks{Tahiti, French Polynesia. \texttt{hugohertault@yahoo.fr}}}
+\date{\small December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Two integers drawn independently and uniformly from a large range are coprime with probability $6/\pi^2$. We ask what remains of this
+number for the two degrees of a pair of maps that are neither independent nor uniformly distributed. The model is a pair of lattice
+$O(3)$ sigma models on a torus, coupled by the hard constraint that the sum of their two topological charge densities is positive on
+every triangle, a two-dimensional analogue of the two-sided volume quantisation of Chamseddine, Connes and Mukhanov. By Monte Carlo we
+find that the degrees of blocks are anticorrelated at every scale, with a coefficient that does not decay ($-0.4$ to $-0.2$), and that
+the fraction of blocks with coprime degrees nevertheless settles within $0.014$ of $6/\pi^2$ as soon as each degree fluctuates by about
+one and a half units. On the whole torus the volume $N$ does not split uniformly between the two maps: the splitting $(a,N-a)$ is
+bell-shaped around $N/2$ with a width proportional to $\sqrt N$, and in the semiclassical limit the volumes of the moduli spaces of
+holomorphic pairs give it the weight $\binom{2N}{2a}$. At fixed $N$ the fraction of coprime splittings then has no universal value
+(it ranges from $0.05$ to $1$); averaged over the fluctuations of the volume it is $0.613$ to $0.616$. The reason is an explicit
+formula. For pairs of integers weighted by a Gaussian of any covariance and any centre, the weight of the primitive pairs is the
+area divided by $\zeta(2)$, plus a term from the origin, plus a sum over the zeros of the Riemann zeta function, which converges
+absolutely when the zeros are grouped in blocks of unit height. The correlation only rescales the area and cancels in the fraction,
+which tends to $6/\pi^2$ at the rate $O(\lambda^{-1})$ in the linear size $\lambda$, and $O(\lambda^{-3/2+\delta})$ under the Riemann
+hypothesis. All numbers are reproduced by a public repository.
+\end{abstract}
+
+% =====================================================================================================
+\section{Introduction}
+
+The probability that two integers drawn independently and uniformly from $\{1,\dots,n\}$ are coprime tends to
+$1/\zeta(2)=6/\pi^2\simeq0.6079$ as $n\to\infty$. The statement goes back to Dirichlet, Mertens and Cesàro~\cite{Dirichlet1849,Mertens1874,HardyWright2008}.
+Its two hypotheses, independence and uniformity, rarely hold when the integers are produced by a physical system. This paper studies a
+system in which both fail and the number $6/\pi^2$ survives, and explains why.
+
+\paragraph{The integers.} A smooth map $\phi$ from a closed oriented surface $\Sigma$ to the sphere $S^2$ has a degree, the integer
+$\deg\phi=\frac1{4\pi}\int_\Sigma\phi^*\omega$, where $\omega$ is the area form of the unit sphere. Take two such maps $\phi$ and $\psi$,
+with Jacobians $J_\phi$ and $J_\psi$ with respect to a fixed area form on $\Sigma$, and impose
+\begin{equation}
+  J_\phi+J_\psi>0\qquad\text{everywhere on }\Sigma .
+  \label{eq:twosided}
+\end{equation}
+Then $\phi^*\omega+\psi^*\omega$ is an area form, and the area it gives to $\Sigma$, in units of $4\pi$, is the integer
+\begin{equation}
+  N=\deg\phi+\deg\psi=a+b>0 .
+\end{equation}
+This is the two-dimensional analogue of a construction of Chamseddine, Connes and Mukhanov~\cite{CCMprl,CCMjhep}, in which a
+four-manifold is described by two maps to $S^4$, the condition~\eqref{eq:twosided} follows from a higher analogue of the Heisenberg
+commutation relation, and the volume is quantised as the sum of the two degrees. Every region of $\Sigma$ thus carries a number of
+quanta, and that number is split between two integers. The pair $(a,b)$ is \emph{primitive} if its two entries are coprime. Topologically, a pair
+$(dk,dl)$ with $d>1$ is, up to homotopy, a pair that factors through a common map of degree $d$, since maps to a sphere of the same
+dimension are classified by their degree and degrees multiply under composition; a primitive pair is one that does not. The same
+dichotomy separates bound states from multi-particle states of $(p,q)$ strings~\cite{Witten1996}.
+
+\paragraph{The question.} In an ensemble of pairs $(\phi,\psi)$ obeying~\eqref{eq:twosided}, what fraction of regions carries a
+primitive pair of degrees? If the two degrees were independent and spread over a wide range, the answer would be $6/\pi^2$. But the
+constraint~\eqref{eq:twosided} couples the two maps at every point, and nothing makes the splittings $(a,N-a)$ of a given volume
+equally likely. One might therefore expect that $6/\pi^2$ requires a scale at which the two degrees decorrelate, and that no such
+number appears below it.
+
+\paragraph{Results.} We study the simplest explicit ensemble, two lattice $O(3)$ sigma models coupled only by the lattice form
+of~\eqref{eq:twosided} (Section~\ref{sec:model}), and find the following.
+\begin{enumerate}
+\item \emph{No decorrelation, and none needed} (Section~\ref{sec:blocks}). The degrees of square blocks are anticorrelated, with a
+correlation coefficient between $-0.42$ and $-0.17$ that does not decay with the size of the block. The fraction of primitive blocks
+is nevertheless within $0.014$ of $6/\pi^2$ on every block whose degrees fluctuate by more than $1.5$ units, and equals that of a
+bivariate Gaussian with the measured moments to $0.009$.
+\item \emph{The volume does not split uniformly} (Section~\ref{sec:torus}). On the whole torus the splitting $(a,N-a)$ is concentrated
+around $N/2$ with a standard deviation of $0.5$ to $0.6$ times $\sqrt N/2$. At fixed $N$ the fraction of primitive splittings depends
+on the arithmetic of $N$ and is not Euler's $\varphi(N)/N$. Averaged over the volumes visited by the simulation it is $0.613$ to
+$0.616$ on the four larger lattices.
+\item \emph{A semiclassical weight} (Section~\ref{sec:moduli}). At low temperature the splittings are weighted by the volumes of the
+moduli spaces of pairs of holomorphic maps. The formula of Baptista, Speight and Liu for these volumes gives the weight
+$\binom{2N}{2a}$ for $2\le a\le N-2$, a binomial law of width $\sqrt{2N}/4$, with the same outcome.
+\item \emph{An explicit formula} (Section~\ref{sec:explicit}). For pairs of integers weighted by a Gaussian with any positive definite
+quadratic form and any centre, Theorem~\ref{thm:explicit} expresses the weight of the primitive pairs through the zeros of the Riemann
+zeta function. The correlation enters only through the area of the Gaussian, which cancels in the primitive fraction.
+The fraction tends to $6/\pi^2$ under dilation, at a rate governed by the zeros.
+\end{enumerate}
+The mechanism is elementary. Coprimality is a statement about residues, not about sizes: a correlation coefficient measures a linear
+relation between two integers on the scale of their fluctuations, while $\gcd(a,b)=1$ depends on the joint distribution of $(a,b)$
+modulo $2$, $3$, $5$, and so on. A joint law that is spread over a few consecutive integers in both directions of the plane has nearly
+uniform residues modulo every small prime, whatever its shape and its correlation. Section~\ref{sec:arith} makes this quantitative,
+and also shows where it fails: a law that is spread in one direction only, such as the splittings of a fixed volume, has no universal
+primitive fraction.
+
+\paragraph{Related work.} Cilleruelo, Fernández and Fernández proved that a random walker on $\Z^2$ who steps right with probability
+$\alpha$ and up with probability $1-\alpha$ is almost surely at a point visible from the origin, that is at a primitive point, a
+proportion $6/\pi^2$ of the time, for every $\alpha$~\cite{CFF2019}; after $N$ steps the walker is at $(a,N-a)$ with $a$ binomial,
+so this is a statement of the same kind as our item~2, for a different law and averaged over $N$. Hong, Wu and Zhu studied the
+distribution of the binomial law among arithmetic progressions with the same application in view~\cite{HongWuZhu2023}. The number of
+primitive lattice points in a large disc or convex domain is a classical problem in which the error term is tied to the zeros of
+$\zeta$~\cite{HuxleyNowak1996,Wu2002}; a Gaussian weight in place of a sharp boundary removes the lattice-point error of the boundary
+and leaves the zeros alone, which is what Theorem~\ref{thm:explicit} records. Lattice sigma models with a hard geometric constraint
+in place of, or in addition to, an energy were studied by Bietenholz, Gerber, Pepe and Wiese~\cite{Bietenholz2010}. To our knowledge
+the arithmetic of the degrees of two constrained maps has not been examined.
+
+\paragraph{Status of the results.} Lemmas~\ref{lem:residues} and~\ref{lem:window}, Theorem~\ref{thm:explicit} and
+Proposition~\ref{prop:blocks} are proved. The statements about the lattice model are numerical and are labelled as observations. The
+semiclassical weight of Section~\ref{sec:moduli} rests on two assumptions that are stated there. Section~\ref{sec:limits} lists what
+is not done; in particular the four-dimensional case, which is the one of~\cite{CCMprl,CCMjhep}, is not treated. Every number in the
+paper is produced by the scripts described in Appendix~\ref{app:code}.
+
+% =====================================================================================================
+\section{Arithmetic preliminaries}\label{sec:arith}
+
+Let $\mu$ be the Möbius function and $\varphi$ Euler's function. We use
+\begin{equation}
+  \frac{\varphi(N)}{N}=\sum_{d\mid N}\frac{\mu(d)}{d}=\prod_{p\mid N}\Big(1-\frac1p\Big),\qquad
+  \sum_{d\ge1}\frac{\mu(d)}{d^2}=\frac1{\zeta(2)}=\frac6{\pi^2}.
+  \label{eq:mobius}
+\end{equation}
+The ratio $\varphi(N)/N$ has no limit: it is $1-1/N$ at primes and tends to zero along the primorials. What tends to $6/\pi^2$ is its
+average.
+
+\subsection{One integer and a fixed modulus}
+
+Since $\gcd(a,N-a)=\gcd(a,N)$, a splitting $(a,N-a)$ is primitive exactly when $a$ is prime to $N$.
+
+\begin{lemma}\label{lem:residues}
+Let $a$ be a random integer and $N\ge1$.
+\begin{enumerate}
+\item $\displaystyle\Pp\big(\gcd(a,N)=1\big)=\sum_{d\mid N}\mu(d)\,\Pp(d\mid a)$. In particular, if $\Pp(d\mid a)=1/d$ for every squarefree
+divisor $d$ of $N$, the probability is $\varphi(N)/N$.
+\item If $\Pp(a=k)\propto e^{-(k-m)^2/2s^2}$ for $k\in\Z$, with $m\in\R$ and $s\ge\frac12$, then for every $d\ge1$
+\begin{equation}
+  \big|\,d\,\Pp(d\mid a)-1\,\big|\le\frac{\varepsilon(s/d)+\varepsilon(s)}{1-\varepsilon(s)},\qquad
+  \varepsilon(x)=2\sum_{k\ge1}e^{-2\pi^2x^2k^2}.
+  \label{eq:poisson-bound}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~1 is inclusion and exclusion: $\sum_{d\mid\gcd(a,N)}\mu(d)$ is $1$ if $\gcd(a,N)=1$ and $0$ otherwise; take expectations
+and use~\eqref{eq:mobius}. For item~2, Poisson summation gives
+$\sum_{k\in d\Z}e^{-(k-m)^2/2s^2}=\frac{s\sqrt{2\pi}}{d}\,\vartheta(s/d,m/d)$ with
+$\vartheta(x,u)=\sum_{k\in\Z}e^{-2\pi^2x^2k^2}e^{2\pi iku}$, a real number in $[1-\varepsilon(x),1+\varepsilon(x)]$. Hence
+$d\,\Pp(d\mid a)=\vartheta(s/d,m/d)/\vartheta(s,m)$, and $\varepsilon(s)\le\varepsilon(\frac12)<1$.
+\end{proof}
+
+Numerically $\varepsilon(1)=5\times10^{-9}$, $\varepsilon(\frac12)=0.014$, $\varepsilon(\frac13)=0.22$ and $\varepsilon(\frac15)=0.99$. A bell of
+width $s$ therefore has uniform residues modulo every $d\le s$ to eight digits and modulo every $d\le2s$ to $1.5\%$, wherever it is
+centred, and has no reason to have uniform residues modulo $d\ge5s$. This is the precise sense in which a spread of a few units is
+enough for the small primes.
+
+It is not enough for a fixed modulus $N$, because $N$ also has large divisors. Let $a$ be bell-shaped around $N/2$ with a width
+$s\ll N$, as the splittings of this paper are. For a divisor $d\gg s$ of $N$ the event $d\mid a$ is the event that $a$ equals the multiple of $d$ nearest to $N/2$,
+and $N/2$ is itself a multiple of $d$ whenever $N/d$ is even. For $N=2p$ with $p$ a large prime, item~1 gives
+\begin{equation}
+  \Pp\big(\gcd(a,2p)=1\big)=1-\Pp(2\mid a)-\Pp(a=p)+O\big(e^{-p^2/2s^2}\big)\simeq\tfrac12-\Pp(a=N/2),
+  \label{eq:twop}
+\end{equation}
+which for $s=2$ is $0.30$, far from $\varphi(N)/N\simeq\frac12$. For $N$ prime the probability is $1$ up to the same exponentially small
+term. For a discrete Gaussian of width $3$ centred on $N/2$, the probability ranges from $0.27$ to $1.00$ over $200\le N<400$, and its
+mean over these $N$ is $0.606$. A law concentrated near $N/2$ sees the arithmetic of $N$ through all its even cofactors, and only
+an average over $N$ can produce $6/\pi^2$.
+
+\subsection{Averages over the modulus}
+
+\begin{lemma}\label{lem:window}
+For integers $N\ge0$ and $H\ge1$,
+\begin{equation}
+  \Bigg|\frac1H\sum_{N<n\le N+H}\frac{\varphi(n)}{n}-\frac6{\pi^2}\Bigg|\le\frac{1+\ln(N+H)}{H}+\frac1{N+H}.
+  \label{eq:window}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:mobius},
+\[
+  \sum_{N<n\le N+H}\frac{\varphi(n)}n=\sum_{d\le N+H}\frac{\mu(d)}d\,\#\{N<n\le N+H:d\mid n\}=\sum_{d\le N+H}\frac{\mu(d)}d\Big(\frac Hd+\theta_d\Big)
+\]
+with $|\theta_d|\le1$. The terms in $\theta_d$ sum to at most $\sum_{d\le N+H}1/d\le1+\ln(N+H)$. The main term is
+$H\sum_{d\le N+H}\mu(d)/d^2$, which differs from $6H/\pi^2$ by at most $H\sum_{d>N+H}d^{-2}<H/(N+H)$.
+\end{proof}
+
+The bound is crude: on $49$ windows with $1\le N\le10^6$ and $5\le H\le10^6$ the actual error never exceeds $7\%$ of it. It shows
+that an average of $\varphi(n)/n$ over a window of length $H\gg\ln N$ is close to $6/\pi^2$, and that no average at all, $H=1$, is not.
+
+Lemmas~\ref{lem:residues} and~\ref{lem:window} describe the two ingredients separately: residues of the splitting, and an average over
+the volume. Section~\ref{sec:explicit} treats them together, as a statement about a two-dimensional law on the lattice of pairs.
+
+% =====================================================================================================
+\section{Two sigma models with a positivity constraint}\label{sec:model}
+
+Two fields $\phi,\psi:(\Z/L\Z)^2\to S^2$ live on the sites of a periodic $L\times L$ square lattice. Each plaquette is cut into two
+triangles by a diagonal. A triangle $t$ with vertices $i,j,k$ carries the signed area $A_\phi(t)\in(-2\pi,2\pi)$ of the spherical
+triangle with corners $\phi_i,\phi_j,\phi_k$, which is the geometric topological charge density of Berg and Lüscher~\cite{BergLuscher1981}:
+\begin{equation}
+  \tan\frac{A_\phi(t)}2=\frac{\phi_i\cdot(\phi_j\times\phi_k)}{1+\phi_i\cdot\phi_j+\phi_j\cdot\phi_k+\phi_k\cdot\phi_i},\qquad
+  \deg\phi=\frac1{4\pi}\sum_tA_\phi(t)\in\Z .
+  \label{eq:BL}
+\end{equation}
+The lattice form of~\eqref{eq:twosided} is
+\begin{equation}
+  A_\phi(t)+A_\psi(t)>0\qquad\text{for every triangle }t,
+  \label{eq:constraint}
+\end{equation}
+and the ensemble is
+\begin{equation}
+  d\mu\propto\prod_t\Theta\big(A_\phi(t)+A_\psi(t)\big)\;\exp\Big(\beta\sum_{\langle ij\rangle}\big(\phi_i\cdot\phi_j+\psi_i\cdot\psi_j\big)\Big)\prod_id\phi_i\,d\psi_i ,
+  \label{eq:measure}
+\end{equation}
+with $\Theta$ the step function: two standard lattice $O(3)$ models~\cite{Polyakov1975,BergLuscher1981} that interact only
+through~\eqref{eq:constraint}. The model is a choice. No dynamics is known for the two maps of~\cite{CCMprl,CCMjhep}; a sigma-model
+kinetic term for each map is what the lowest order of the spectral action gives~\cite{Chamseddine2017}, and~\eqref{eq:measure} is the
+simplest ensemble with that energy which respects the constraint.
+
+For a block $B$ of $b\times b$ plaquettes the block charges are $Q_\phi(B)=\frac1{4\pi}\sum_{t\in B}A_\phi(t)$ and $Q_\psi(B)$
+likewise, and $Q_\phi(B)+Q_\psi(B)>0$ is the number of quanta of the block. The coupling $\beta$ sets the smoothness of the fields
+and, through the constraint, the density $\rho$ of quanta per plaquette. We call $\ell_q=\rho^{-1/2}$ the \emph{quantum length}, the
+side of a square that holds one quantum on average, and quote sizes in units of $\ell_q$, which makes different couplings comparable.
+
+\paragraph{Algorithm.} Metropolis updates~\cite{Metropolis1953} on four sublattices: sites with the same parities of both coordinates
+share no triangle and are updated together. A move is a Gaussian kick of width $0.6$ renormalised to the sphere; it is rejected if it
+violates~\eqref{eq:constraint} on any of the six triangles that contain the site. Random initial fields are first relaxed by moves that
+do not increase the number of violated triangles around the site, until none is left. The total charges of every measured
+configuration are integers to $10^{-12}$, and~\eqref{eq:constraint} holds on every triangle of every measured configuration.
+
+% =====================================================================================================
+\section{Block degrees: anticorrelated at all scales, arithmetically independent}\label{sec:blocks}
+
+\paragraph{Runs.} $L=96$, $\beta\in\{0,0.5,1,1.5\}$, $3000$ sweeps of thermalisation, then $800$ measurements separated by $10$ sweeps.
+Errors are jackknife errors over ten consecutive bins. The integrated autocorrelation time of the density is $76$, $215$, $377$ and
+$517$ sweeps for the four couplings. At $\beta=1.5$ the density still drifts by $10\%$ during the run, and that coupling is not used
+for statements about correlations.
+
+\paragraph{Integer degrees of a block.} The charge of a block is not an integer: it is an integer plus a boundary term, and in all
+runs its fractional part is uniformly distributed, with mean distance $0.25$ to the nearest integer. We define the degrees of a block
+as the nearest integers to $Q_\phi(B)$ and $Q_\psi(B)$, and check the sensitivity to this convention by using the integer parts
+instead. A block is primitive if its two degrees are coprime; blocks with degrees $(0,0)$ are excluded.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrcccc@{}}
+\toprule
+$b$ & $b/\ell_q$ & quanta & sd & $\corr(Q_\phi,Q_\psi)$ & $P$ (measured) & $P$ (independent) & $P$ (Gaussian)\\
+\midrule
+\multicolumn{8}{@{}l}{$\beta=0$, $\rho=0.379$, $\ell_q=1.62$}\\
+2 & 1.23 & 1.5 & 0.48 & $-0.412(1)$ & 0.901(1) & 0.943(0) & 0.955\\
+4 & 2.46 & 6.1 & 0.99 & $-0.404(3)$ & 0.581(1) & 0.585(1) & 0.574\\
+8 & 4.93 & 24.3 & 2.02 & $-0.393(5)$ & 0.599(1) & 0.602(1) & 0.595\\
+16 & 9.85 & 97.0 & 4.12 & $-0.386(9)$ & 0.606(4) & 0.602(3) & 0.606\\
+24 & 14.8 & 218 & 6.30 & $-0.387(24)$ & 0.607(5) & 0.603(2) & 0.605\\
+\midrule
+\multicolumn{8}{@{}l}{$\beta=1$, $\rho=0.161$, $\ell_q=2.50$}\\
+3 & 1.20 & 1.4 & 0.40 & $-0.223(5)$ & 0.957(1) & 0.969(0) & 0.993\\
+6 & 2.40 & 5.8 & 0.80 & $-0.197(12)$ & 0.557(2) & 0.556(1) & 0.540\\
+12 & 4.81 & 23.1 & 1.63 & $-0.173(31)$ & 0.597(4) & 0.608(3) & 0.606\\
+16 & 6.41 & 41.1 & 2.21 & $-0.180(25)$ & 0.618(4) & 0.615(5) & 0.621\\
+24 & 9.62 & 92.5 & 3.19 & $-0.180(60)$ & 0.612(5) & 0.602(5) & 0.607\\
+\bottomrule
+\end{tabular}
+\caption{Blocks of $b\times b$ plaquettes on a $96\times96$ lattice. ``Quanta'' is the mean number of quanta of a block and ``sd'' the
+standard deviation of $Q_\phi(B)$. $P$ is the fraction of blocks with coprime degrees. ``Independent'' pairs each $Q_\phi$ with the
+$Q_\psi$ of a randomly chosen other block. ``Gaussian'' is the primitive fraction of the pairs of $\Z^2\setminus\{0\}$ weighted by the
+bivariate Gaussian with the measured means, standard deviations and correlation (an exact lattice sum, see Section~\ref{sec:explicit}).
+$6/\pi^2=0.608$. The script prints the full tables for the four couplings.}
+\label{tab:blocks}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_blocks.pdf}
+\caption{Left: fraction of primitive blocks against the size of the block in quantum lengths, for four couplings (blocks up to $L/4$);
+the dashed line is $6/\pi^2$. Right: correlation coefficient of the two block charges (blocks up to $L/8$; the run at $\beta=1.5$ is not fully equilibrated).
+Error bars are jackknife errors.}
+\label{fig:blocks}
+\end{figure}
+
+\begin{observation}\label{obs:blocks}
+In the ensemble~\eqref{eq:measure} at $L=96$ (Table~\ref{tab:blocks}, Figure~\ref{fig:blocks}):
+\begin{enumerate}
+\item \emph{Area law.} The variance of a block charge grows as the area of the block: a fit $\mathrm{var}\,Q_\phi\propto b^{\,e}$ over
+$2\le b\le12$ gives $e=2.08$, $2.06$, $2.04$, $2.09$ for the four couplings. The standard deviation of a block degree is $0.3$ to
+$0.45$ times the square root of the number of quanta of the block.
+\item \emph{The correlation does not decay.} For $\beta\le1$ the correlation coefficient of $Q_\phi(B)$ and $Q_\psi(B)$ is negative
+at every block size: between $-0.41$ and $-0.38$ at $\beta=0$, $-0.30$ and $-0.24$ at $\beta=0.5$, $-0.25$ and $-0.17$ at $\beta=1$,
+for $2\le b\le12$.
+\item \emph{The arithmetic is that of independent degrees.} Once the standard deviation of a block degree exceeds one, the primitive
+fraction agrees with that of independent pairs with the same marginal distributions within three standard errors plus $0.01$, for
+every coupling and every block size up to $L/4$. Below that the constraint is visible: at the smallest blocks the primitive fraction
+is lower than for independent degrees ($0.901$ against $0.943$ at $\beta=0$, $b=2$).
+\item \emph{A plateau at $6/\pi^2$.} The primitive fraction is $1$ on blocks much smaller than a quantum, falls to $0.54$--$0.58$ at
+$2.4$ to $3.1$ quantum lengths, and from $2.5$, $4.2$, $4.8$ and $3.7$ quantum lengths on, for the four couplings, it stays within
+$0.03$ of $6/\pi^2$; these onsets are blocks of $6$ to $23$ quanta whose degrees fluctuate by $1.0$ to $1.6$. On every block whose
+degrees fluctuate by more than $1.5$ it is within $0.014$ of $6/\pi^2$. Integer parts instead of nearest integers change it by less
+than $0.03$ there.
+\item \emph{The fraction is that of a Gaussian.} For $\beta\le1$ and standard deviations above one, the measured primitive fraction
+differs by at most $0.009$ from that of the bivariate Gaussian with the measured means, widths and correlation, undershoot included.
+\end{enumerate}
+\end{observation}
+
+Items~1 and~2 belong together. If the two charge densities have short-range auto- and cross-correlations, then
+$\mathrm{cov}(Q_\phi,Q_\psi)$ and $\mathrm{var}\,Q_\phi$ both grow as the area of the block, and their ratio tends to a constant fixed
+at the lattice scale. A finite topological susceptibility per plaquette is the expected behaviour of a lattice model at fixed
+$\beta$~\cite{Luscher1982,Bietenholz2010}. The sign is the one the constraint suggests: where one map reverses orientation, the other
+must compensate. So there is no scale at which the two degrees decorrelate. Item~3 says that the coprimality of the pair does not
+notice. Item~5 says more: the departures from $6/\pi^2$ at two to five quantum lengths, which are significant with our errors
+($0.599(1)$ at $\beta=0$, $b=8$), are not an effect of the constraint. They are those of any pair of integers spread over two units
+around a centre at $(12,12)$, and Section~\ref{sec:explicit} computes them.
+
+The undershoot at two quantum lengths has a simple origin. There the degrees take only a few values, mostly $0$, $1$ and $2$, and the pairs
+$(2,0)$, $(0,2)$ and $(2,2)$ are not primitive; the residues modulo $2$ are not yet uniform, as Lemma~\ref{lem:residues} leads one to
+expect for a width below one.
+
+% =====================================================================================================
+\section{The whole torus: how the volume splits}\label{sec:torus}
+
+The total degrees $(a,b)$ of the two maps are integers, and both change during a run when a unit of charge is created or annihilated
+somewhere on the lattice. The ensemble~\eqref{eq:measure} therefore defines a joint law for the volume $N=a+b$ and for its splitting.
+We record $(a,b)$ every two sweeps, after relaxation and $2000$ sweeps of thermalisation, on lattices of side $L=8$, $12$ and $16$,
+with $5\times10^4$ to $10^5$ measurements per run. Errors are taken from twenty consecutive bins; the integrated autocorrelation time of
+$a$ is $55$ to $365$ measurements, so that a bin holds about seven of them or more.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrcccc@{}}
+\toprule
+$L$ & $\beta$ & $\langle N\rangle$ & $\sd(N)$ & changes of $a$ & $\sd(a\,|\,N)\big/\tfrac{\sqrt N}2$ & $P$ & $\langle\varphi(N)/N\rangle$ & $P$ (Gaussian)\\
+\midrule
+8 & 1 & 10.5 & 1.5 & 1882 & 0.50 & 0.567(18) & 0.594(6) & 0.591\\
+12 & 1 & 23.4 & 2.1 & 1962 & 0.50 & 0.615(10) & 0.614(6) & 0.608\\
+12 & 0.5 & 38.7 & 3.1 & 14348 & 0.58 & 0.613(4) & 0.610(2) & 0.610\\
+16 & 1 & 40.4 & 3.0 & 3111 & 0.51 & 0.614(13) & 0.615(7) & 0.617\\
+16 & 0.5 & 68.8 & 3.8 & 21089 & 0.58 & 0.616(3) & 0.610(1) & 0.616\\
+\bottomrule
+\end{tabular}
+\caption{Splittings of the total volume $N=a+b$ of an $L\times L$ torus. ``Changes of $a$'' counts the measurements at which $a$
+differs from the previous one. $\sd(a\,|\,N)$ is the standard deviation of $a$ among configurations of the same volume, averaged over
+the volumes that hold more than $3\%$ of the run, in units of the binomial value $\sqrt N/2$; for uniform splittings it would be
+$\sqrt{N(N+2)/12}$, four to eight times larger. $P$ is the fraction of configurations with $\gcd(a,b)=1$. ``Gaussian'' is the
+primitive fraction of the bivariate Gaussian with the measured means and covariance of $(a,b)$. $6/\pi^2=0.608$.}
+\label{tab:torus}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+$N$ & 34 & 35 & 36 & 37 & 38 & 39 & 40 & 41 & 42 & 43 & 44\\
+\midrule
+share of the run & 0.04 & 0.06 & 0.09 & 0.12 & 0.13 & 0.13 & 0.11 & 0.10 & 0.07 & 0.05 & 0.03\\
+$\sd(a\,|\,N)$ & 1.55 & 1.61 & 1.72 & 1.77 & 1.83 & 1.85 & 1.89 & 1.95 & 1.91 & 1.91 & 2.01\\
+$P$ at fixed $N$ & 0.239 & 0.813 & 0.381 & 1.000 & 0.279 & 0.683 & 0.478 & 1.000 & 0.281 & 1.000 & 0.489\\
+$\varphi(N)/N$ & 0.471 & 0.686 & 0.333 & 0.973 & 0.474 & 0.615 & 0.400 & 0.976 & 0.286 & 0.977 & 0.455\\
+Gaussian, same width & 0.243 & 0.806 & 0.398 & 1.000 & 0.282 & 0.666 & 0.487 & 1.000 & 0.288 & 1.000 & 0.500\\
+\bottomrule
+\end{tabular}
+\caption{The run $L=12$, $\beta=0.5$, volume by volume. ``Gaussian, same width'' is $\Pp(\gcd(a,N)=1)$ for the discrete Gaussian
+of standard deviation $\sd(a\,|\,N)$ centred on $N/2$.}
+\label{tab:fixedN}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_fixedN_rate.pdf}
+\caption{Left: fraction of primitive splittings at fixed volume $N$ in the run $L=12$, $\beta=0.5$ (dots), compared with $\varphi(N)/N$
+(squares) and with a discrete Gaussian of the measured width centred on $N/2$ (triangles); the dashed line is $6/\pi^2$. Right:
+distance to $6/\pi^2$ of the primitive fraction of a Gaussian of correlation $-0.4$, standard deviation $0.5\lambda$ and centre
+$(3\lambda,3\lambda)$, from exact lattice sums, against the two rates of Theorem~\ref{thm:explicit}.}
+\label{fig:fixedN}
+\end{figure}
+
+\begin{observation}\label{obs:torus}
+In the ensemble~\eqref{eq:measure} on periodic $L\times L$ lattices, $L\in\{8,12,16\}$, $\beta\in\{0.5,1\}$ (Tables~\ref{tab:torus}
+and~\ref{tab:fixedN}, Figure~\ref{fig:fixedN}):
+\begin{enumerate}
+\item \emph{The splittings are not uniform.} At fixed $N$ the degree $a$ is bell-shaped around $N/2$, with a standard deviation of
+$0.50$ to $0.58$ times $\sqrt N/2$ for $N$ from $10$ to $70$. It grows as $\sqrt N$, not as $N$. No degree is negative, and the smaller
+degree is never below $0.18\,N$.
+\item \emph{At fixed volume there is no universal primitive fraction.} The fraction of primitive splittings at fixed $N$ ranges from
+$0.05$ ($N=10$) to $1$ ($N$ prime), and differs from $\varphi(N)/N$ by up to $0.35$, with a root mean square difference of $0.13$
+over the $48$ volumes that hold more than $3\%$ of a run. It is the fraction of a discrete Gaussian of the measured width
+centred on $N/2$, with a root mean square difference of $0.03$ and a largest difference of $0.12$. In particular it obeys~\eqref{eq:twop}: $0.279$ at $N=38$, where
+$\varphi(N)/N=0.474$.
+\item \emph{Averaged over the volume it is $6/\pi^2$.} Over a whole run the primitive fraction is $0.613$ to $0.616$ on the four
+larger lattices. It agrees within two standard errors with the fraction of the bivariate Gaussian with the measured means and
+covariance of $(a,b)$, and also with the average $\langle\varphi(N)/N\rangle$ over the volumes visited. The volume fluctuates by
+only $2$ to $4$ units in these runs.
+\item \emph{Below one unit of width the plateau is not reached.} On the $8\times8$ lattice, where the width of $a$ at fixed $N$ is $0.56$ to $1.03$,
+the primitive fraction is $0.567(18)$.
+\end{enumerate}
+At $\beta\ge1.5$ on the $8\times8$ lattice the topology is frozen: $a$ changes at most $25$ times in $10^5$ measurements, the runs do
+not sample the splittings, and we do not use them.
+\end{observation}
+
+Item~1 is what the area law of Observation~\ref{obs:blocks} gives for the whole torus. Item~2 is Lemma~\ref{lem:residues} at work: a
+bell of width $2$ has uniform residues modulo $2$ and $3$, but it sits on $N/2$, and for $N=2p$ this is the only multiple of $p$ in
+reach. The agreement with $\langle\varphi(N)/N\rangle$ in item~3 is therefore not an agreement volume by volume. Both averages are
+close to $6/\pi^2$: the second is an average of $\varphi(n)/n$ over some ten consecutive volumes, the mechanism of
+Lemma~\ref{lem:window}, whose bound is however not sharp enough to cover so short a window; the first because the joint law of $(a,b)$ is spread over several integers
+in both directions of the plane, along the diagonal through the fluctuations of $N$ and across it through those of the splitting.
+That statement is the subject of Section~\ref{sec:explicit}.
+
+% =====================================================================================================
+\section{The semiclassical weight of a splitting}\label{sec:moduli}
+
+Local updates cannot reach large $\beta$, where the topology freezes. There the law of splittings can be computed instead, under two
+assumptions that we state at the end.
+
+At large $\beta$ the measure~\eqref{eq:measure} is dominated by the minima of the continuum energy $E=E_\phi+E_\psi$,
+$E_\phi=\frac12\int_\Sigma|\nabla\phi|^2$, in each topological sector. By the bound of Belavin and Polyakov, $E_\phi\ge4\pi|a|$ and
+$E_\psi\ge4\pi|b|$, with equality exactly for holomorphic or antiholomorphic maps~\cite{BelavinPolyakov1975}. At fixed volume $N=a+b$
+the minimum of $E$ is $4\pi N$, and it is reached only when both maps are holomorphic, hence only when $a,b\ge0$: a splitting
+$(N+k,-k)$ costs at least $8\pi k$ more. Holomorphic pairs satisfy the constraint~\eqref{eq:twosided} almost for free. Each Jacobian is
+non-negative and vanishes only at the ramification points of its map, so $J_\phi+J_\psi>0$ unless the two maps ramify at a common
+point, which happens on a set of measure zero in the space of pairs. On a torus there is no holomorphic map of degree one to the
+sphere, and a constant map cannot compensate the $2b$ ramification points that a map of degree $b$ has by the Riemann--Hurwitz
+formula. The minimising splittings are therefore
+\begin{equation}
+  2\le a\le N-2 ,
+\end{equation}
+and they are degenerate in energy.
+
+What distinguishes them is the size of their moduli spaces. The holomorphic maps of degree $d\ge2$ from a torus to $\mathbb{CP}^1$ form
+a complex manifold $\mathcal H_d$ of dimension $2d$, and the pairs of degrees $(a,N-a)$ form $\mathcal H_a\times\mathcal H_{N-a}$, of
+dimension $2N$ for every splitting. Dimension does not separate the splittings, but volume does. In the low-temperature limit the
+partition function of a sector of minimisers is proportional to the volume of its moduli space in the $L^2$ metric
+$\langle\dot\phi,\dot\phi\rangle=\int_\Sigma|\dot\phi|^2$, up to the determinant of the fluctuations transverse to it; this is how
+the thermodynamics of vortices is obtained from their moduli spaces~\cite{ShahManton1994}. For a compact Riemann surface of genus $g$
+and area $A$ and the target $\mathbb{CP}^{n-1}$ with a Fubini--Study form of area $\pi\tau$, the volume is
+\begin{equation}
+  \mathrm{Vol}_{L^2}\,\mathcal H_d=\frac{n^g\,(\pi\tau A)^{q}}{q!},\qquad q=n(d+1-g)+g-1,\qquad d\ge2g .
+  \label{eq:vol}
+\end{equation}
+The formula was conjectured by Baptista~\cite{Baptista2011}, proved on the sphere by Speight~\cite{Speight2011}, and proved in general
+by Liu~\cite{Liu2015} in a preprint that, as far as we know, has not appeared in a journal. For the torus and $\mathbb{CP}^1$, $g=1$ and
+$n=2$, the volume is $2(\pi\tau A)^{2d}/(2d)!$, and its range of validity $d\ge2$ is exactly the range of the minimising splittings. The
+product metric on pairs gives the weight
+\begin{equation}
+  w_N(a)\;\propto\;\frac1{(2a)!\,(2N-2a)!}\;\propto\;\binom{2N}{2a},\qquad2\le a\le N-2 ,
+  \label{eq:weight}
+\end{equation}
+in which the area of the torus and the normalisation of the target cancel.
+
+\begin{proposition}\label{prop:moduli}
+Let $a$ have the law~\eqref{eq:weight}.
+\begin{enumerate}
+\item The law is symmetric about $N/2$ and $2a$ is distributed as a binomial variable with $2N$ trials and parameter $\frac12$
+conditioned to be even and to lie in $[4,2N-4]$. Its standard deviation is $\sqrt{2N}/4=\frac1{\sqrt2}\cdot\frac{\sqrt N}2$ to within $0.5\%$
+for $12\le N\le300$.
+\item At fixed $N$ the fraction $P_N$ of primitive splittings has no limit as $N\to\infty$: $P_N=1$ for $N$ prime, and
+$P_{2p}=\frac12-w_{2p}(p)$ up to $10^{-6}$ for the primes $p=53$, $101$, $211$, $307$ tested, which tends to $\frac12$ only as $N^{-1/2}$.
+\item Its average over $N$ in a window tends to $6/\pi^2$: it is $0.6085$ for $50\le N<200$ and $0.6077$ for $200\le N<600$, in both
+cases within $10^{-4}$ of the average of $\varphi(N)/N$ over the same window. If the volume has a Gaussian law of standard deviation
+$3$ around a mean between $20$ and $200$, the primitive fraction is between $0.585$ and $0.628$, with a root mean square distance to
+$6/\pi^2$ of $0.009$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The first statement of item~1 is the definition, and $P_N=1$ for prime $N$ holds because $0<a<N$. The numerical statements are checked
+by \texttt{moduli\_weight.py}; that the average over $N$ tends to $6/\pi^2$ is the content of~\cite{CFF2019} for the unconditioned
+binomial law and is not proved here for~\eqref{eq:weight}.
+\end{proof}
+
+The semiclassical law and the Monte Carlo law of Section~\ref{sec:torus} have the same centre and the same growth of the width as
+$\sqrt N$. The Monte Carlo law at $\beta\le1$ is narrower: its width is $0.43$ to $0.62$ times $\sqrt N/2$ at the individual volumes,
+against $1/\sqrt2=0.71$. Neither is uniform, and both give $6/\pi^2$ after averaging over the volume, for the same reason.
+
+\paragraph{Assumptions.} First, the weight of a sector is taken to be the $L^2$ volume of its moduli space. The determinant of the
+fluctuations around holomorphic maps is known on the sphere~\cite{FateevFrolovSchwarz1979}; on the torus it is not computed here, and it
+may depend on the degree. Second, the volume formula~\eqref{eq:vol} is used as proved in~\cite{Liu2015}. The link with the lattice
+ensemble is the continuum limit of its energy and is not tested numerically, since the Monte Carlo does not reach that regime.
+
+% =====================================================================================================
+\section{Gaussian pairs and the zeros of the zeta function}\label{sec:explicit}
+
+Observations~\ref{obs:blocks} and~\ref{obs:torus} reduce the primitive fractions of the model to those of Gaussian laws on $\Z^2$ with
+the measured moments. This section computes the latter. The correlation, the anisotropy and the centre of the Gaussian are arbitrary.
+
+\subsection{Setting}
+
+Let $Q(v)=v^{\mathsf T}Mv$ be a positive definite binary quadratic form of discriminant $-D$, $D=4\det M$, and $Q^*(\xi)=\xi^{\mathsf T}M^{-1}\xi$
+the dual form. Fix $t>0$ and a centre $m\in\R^2$, weight each $v\in\Z^2\setminus\{0\}$ by $e^{-tQ(v-m)}$, and write
+\begin{equation}
+  N(t,m)=\sum_{v\ne0}e^{-tQ(v-m)},\qquad \Nprim(t,m)=\sum_{v\ \mathrm{primitive}}e^{-tQ(v-m)},
+\end{equation}
+\begin{equation}
+  \mathcal A=\frac{2\pi}{t\sqrt D},\qquad E_0=e^{-tQ(m)} .
+\end{equation}
+$\mathcal A$ is the integral of the weight over the plane. For a bivariate Gaussian with standard deviations $\sigma_1,\sigma_2$ and
+correlation $r$, $\mathcal A=2\pi\sigma_1\sigma_2\sqrt{1-r^2}$. The \emph{dilation} by $\lambda>0$ replaces $(t,m)$ by
+$(t/\lambda^2,\lambda m)$: it multiplies the standard deviations and the centre by $\lambda$ and keeps $E_0$. The primitive fraction is
+$P=\Nprim/N$.
+
+Instead of the Mellin transform in the scale $t$, which is natural for $m=0$, we use the Mellin transform in the dilation of the
+lattice,
+\begin{equation}
+  G(x)=\sum_{u\in\Z^2\setminus\{0\}}e^{-tQ(xu-m)}\quad(x>0),\qquad\Gt(s)=\int_0^\infty G(x)\,x^{s-1}\,dx\quad(\re s>2) .
+  \label{eq:G}
+\end{equation}
+Every nonzero $u$ is uniquely $d\,u'$ with $d\ge1$ and $u'$ primitive, so $G(x)=\sum_{d\ge1}F(dx)$ with $F(x)=\sum_{u'\ \rm primitive}e^{-tQ(xu'-m)}$,
+and Möbius inversion gives
+\begin{equation}
+  \Nprim(t,m)=F(1)=\sum_{d\ge1}\mu(d)\,G(d),
+  \label{eq:mobius-G}
+\end{equation}
+an absolutely convergent series since $G$ decays like a Gaussian. Under the dilation by $\lambda$, $G(x)$ becomes $G(x/\lambda)$ and
+$\Gt(s)$ becomes $\lambda^s\Gt(s)$.
+
+\subsection{The explicit formula}
+
+\begin{theorem}\label{thm:explicit}
+With the notation above:
+\begin{enumerate}
+\item $\Gt$ extends to a meromorphic function on $\C$ whose only poles are simple, at $s=2$ with residue $\mathcal A$ and at $s=0$ with
+residue $-E_0$. For every $\theta<\pi/4$ and every bounded interval $I$ there is $C$ such that
+$|\Gt(\sigma+iy)|\le C\,e^{-\theta|y|}$ for $\sigma\in I$ and $|y|\ge1$.
+\item There are heights $T_n\in[n,n+1]$ such that
+\begin{equation}
+  \Nprim(t,m)=\frac{\mathcal A}{\zeta(2)}+2E_0+\lim_{n\to\infty}\sum_{|\im\rho|<T_n}\operatorname*{Res}_{s=\rho}\frac{\Gt(s)}{\zeta(s)}
+  +\sum_{k\ge1}\frac{\Gt(-2k)}{\zeta'(-2k)},
+  \label{eq:explicit}
+\end{equation}
+where $\rho$ runs over the nontrivial zeros of $\zeta$ and the series over $k$ converges. At a simple zero the residue is
+$\Gt(\rho)/\zeta'(\rho)$.
+\item Under the dilation by $\lambda\ge1$, with $t$, $Q$ and $m$ fixed,
+\begin{equation}
+  P(\lambda)=\frac6{\pi^2}+O\big(\lambda^{-1}\big),
+  \label{eq:rate1}
+\end{equation}
+and, if the Riemann hypothesis holds, for every $\delta>0$
+\begin{equation}
+  P(\lambda)=\frac6{\pi^2}+O_\delta\big(\lambda^{-3/2+\delta}\big) .
+  \label{eq:rate2}
+\end{equation}
+Neither statement assumes that the zeros are simple. If they are, the correction is
+\[
+  P(\lambda)-\frac6{\pi^2}=\frac1{\lambda^2\mathcal A}\Big[\big(2+\tfrac6{\pi^2}\big)E_0+\sum_\rho\lambda^{\rho}\,\frac{\Gt(\rho)}{\zeta'(\rho)}\Big]\big(1+O(\lambda^{-2})\big)+O(\lambda^{-4}),
+\]
+with the sum understood as in~\eqref{eq:explicit}; its terms oscillate in $\ln\lambda$ with the frequencies $\im\rho$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Item 1.} Poisson summation over the lattice $x\Z^2$ gives, for $x>0$,
+\begin{equation}
+  G(x)=\frac{\mathcal A}{x^2}-E_0+H(x),\qquad H(x)=\frac{\mathcal A}{x^2}\sum_{\xi\in\Z^2\setminus\{0\}}e^{-2\pi i\langle\xi,m\rangle/x}\,e^{-\pi^2Q^*(\xi)/(tx^2)} .
+  \label{eq:poisson}
+\end{equation}
+$H$ vanishes to all orders at $x=0$ and $G$ decays like $e^{-cx^2}$ at infinity. Hence, for $\re s>2$,
+\[
+  \Gt(s)=\int_0^1H(x)\,x^{s-1}dx+\frac{\mathcal A}{s-2}-\frac{E_0}{s}+\int_1^\infty G(x)\,x^{s-1}dx ,
+\]
+and both integrals are entire functions of $s$. For the decay, note that the series for $G$ and the expansion~\eqref{eq:poisson}
+converge for complex $x$ in the sector $|\arg x|<\pi/4$, where $\re x^2>0$ and $\re x^{-2}>0$, and that $G$ and $H$ keep their decay
+at infinity and at zero along every ray of the sector. For $\re s>2$ the ray of integration in~\eqref{eq:G} can therefore be turned to
+$\arg x=\pm\theta$ with $\theta<\pi/4$; on that ray $|x^{s}|=|x|^{\sigma}e^{\mp\theta y}$, and the same splitting at $|x|=1$ continues the
+rotated integral to all $s$. Choosing the sign of the rotation according to that of $y$ gives the bound.
+
+\emph{Item 2.} For $c>2$, Mellin inversion in~\eqref{eq:mobius-G} and $\sum_d\mu(d)d^{-s}=1/\zeta(s)$ give
+\begin{equation}
+  \Nprim(t,m)=\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}\frac{\Gt(s)}{\zeta(s)}\,ds .
+  \label{eq:contour}
+\end{equation}
+For every $T\ge2$ there is $T'\in[T,T+1]$ with $\zeta'(\sigma+iT')/\zeta(\sigma+iT')=O(\log^2T)$ uniformly for
+$-1\le\sigma\le2$~\cite[Ch.~17]{Davenport2000}. Integrating from $\sigma=2$, where $|\zeta|\ge2-\zeta(2)>0$, gives $1/|\zeta(\sigma+iT')|\le e^{C\log^2T}$ on that segment. Let $T_n$
+be such a height in $[n,n+1]$. For $\sigma\le-1$ we use the functional equation $\zeta(s)=\chi(s)\zeta(1-s)$,
+$\chi(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)$, and $|\zeta(1-s)|\ge2-\zeta(2)>0$. Fix an integer $K\ge1$ and move the line of
+integration in~\eqref{eq:contour} to $\re s=-2K-1$, between the heights $\pm T_n$. On the horizontal sides $1/|\zeta|$ is at most
+$e^{C\log^2T_n}$ for $\sigma\ge-1$ and is bounded for $-2K-1\le\sigma\le-1$, while $|\Gt|\le Ce^{-\theta T_n}$ by item~1: their
+contribution tends to zero as $n\to\infty$. The poles crossed are $s=2$, with residue $\mathcal A/\zeta(2)$; $s=0$, with residue
+$-E_0/\zeta(0)=2E_0$; the nontrivial zeros with $|\im\rho|<T_n$; and the trivial zeros $s=-2k$, $1\le k\le K$, with residues
+$\Gt(-2k)/\zeta'(-2k)$. There is no contribution from $s=1$, where $1/\zeta$ vanishes. This gives~\eqref{eq:explicit} with the series
+over $k$ stopped at $K$ and a remainder
+$R_K=\frac1{2\pi i}\int_{\re s=-2K-1}\Gt/\zeta\,ds$. It remains to show $R_K\to0$. For $\re s<0$ one has $\Gt(s)=\int_0^\infty H(x)x^{s-1}dx$, with
+$H=G-\mathcal Ax^{-2}+E_0$ bounded on $[1,\infty)$, so on the line $\re s=-2K-1$, using~\eqref{eq:poisson} term by term,
+\[
+  |\Gt(s)|\le\frac{\mathcal A}2\,\Gamma\big(K+\tfrac32\big)\sum_{\xi\ne0}\Big(\frac{t}{\pi^2Q^*(\xi)}\Big)^{K+\frac32}+\frac{C}{2K+1}
+  \le C'\,\Gamma\big(K+\tfrac32\big)\,c_1^{K}+\frac{C}{2K+1},
+\]
+uniformly in $y$. On the same line $|\sin(\pi s/2)|=\cosh(\pi y/2)$ and
+$|\Gamma(2K+2-iy)|\ge(2K+1)!\,|\Gamma(2+iy)|$, since $|j+iy|\ge j$; with
+$\cosh^2(\pi y/2)\,|\Gamma(2+iy)|^2=(1+y^2)\,\frac{\pi y}2\coth\frac{\pi y}2\ge(1+y^2)\max(1,|y|)$ this gives
+$1/|\zeta(s)|\le C''(2\pi)^{2K}(1+|y|)^{-3/2}/(2K+1)!$. Therefore
+$|R_K|\le C'''(2\pi)^{2K}\big[\Gamma(K+\frac32)c_1^K+1\big]/(2K+1)!\to0$ as $K\to\infty$.
+
+\emph{Item 3.} By~\eqref{eq:poisson}, $G(x)-\mathcal Ax^{-2}$ is bounded on $(0,\infty)$, and $G(x)\le C_2x^{-2}$ for $x\ge1$. The
+dilated profile is $G(x/\lambda)$, so by~\eqref{eq:mobius-G}
+\[
+  \Nprim(\lambda)=\sum_{d\le\lambda}\mu(d)\Big(\frac{\mathcal A\lambda^2}{d^2}+O(1)\Big)+\sum_{d>\lambda}O\Big(\frac{\lambda^2}{d^2}\Big)=\frac{\mathcal A\lambda^2}{\zeta(2)}+O(\lambda),
+\]
+while $N(\lambda)=G(1/\lambda)=\mathcal A\lambda^2-E_0+O(e^{-c\lambda^2})$. This is~\eqref{eq:rate1}. Under the Riemann hypothesis
+$1/\zeta(s)=O(|y|^{\varepsilon})$ uniformly for $\re s\ge\frac12+\delta$~\cite[\S14.2]{Titchmarsh1986}. Moving the line in~\eqref{eq:contour}
+only to $\re s=\frac12+\delta$ crosses the pole at $s=2$ alone, and the dilated transform is $\lambda^s\Gt(s)$, so
+$\Nprim(\lambda)=\mathcal A\lambda^2/\zeta(2)+O(\lambda^{1/2+\delta})$, which gives~\eqref{eq:rate2}. The last formula
+divides~\eqref{eq:explicit}, written for the dilated data, by $N(\lambda)$; the trivial terms scale as $\lambda^{-2k}$.
+\end{proof}
+
+The proof is the standard proof of the explicit formula for $\sum_d\mu(d)f(d)$. What is specific to lattices is item~1: the Mellin
+transform of the dilation profile of a Gaussian decays exponentially, at the rate $\pi/4$ set by the sector in which a Gaussian
+remains a Gaussian. This is what makes the sum over zeros converge fast in practice.
+
+\begin{corollary}[centred Gaussians]\label{cor:centred}
+For $m=0$, $E_0=1$ and $\Gt(s)=\frac12\,t^{-s/2}\,\Gamma(\frac s2)\,Z_Q(\frac s2)$, where $Z_Q(s)=\sum_{v\ne0}Q(v)^{-s}$ is the Epstein zeta
+function of $Q$~\cite{Epstein1903}. If the zeros are simple,
+\begin{equation}
+  \Nprim(t,0)=\frac{\mathcal A}{\zeta(2)}+2+\sum_\rho\frac{\Gamma(\frac\rho2)\,Z_Q(\frac\rho2)}{2\,\zeta'(\rho)}\,t^{-\rho/2}
+  +\sum_{k\ge1}(-1)^k\,\frac{\sqrt D}{2\pi}\,\frac{k!}{(2k)!}\,(Dt)^k\,\frac{Z_Q(k+1)}{\zeta(2k+1)},
+  \label{eq:centred}
+\end{equation}
+and the primitive fraction of a centred Gaussian is
+$P=\frac6{\pi^2}+\big(2+\frac6{\pi^2}+\mathcal Z\big)/\mathcal A+O\big((1+|\mathcal Z|)\mathcal A^{-2}\big)$, with $\mathcal Z$ the sum over zeros in~\eqref{eq:centred}.
+\end{corollary}
+
+\begin{proof}
+The transform follows from $\int_0^\infty e^{-tx^2Q(u)}x^{s-1}dx=\frac12(tQ(u))^{-s/2}\Gamma(\frac s2)$. At $s=-2k$ the pole of
+$\Gamma(\frac s2)$ meets a zero of $Z_Q(\frac s2)$, and the value $\Gt(-2k)$ is obtained from the functional equation
+$Z_Q(s)=(2\pi/\sqrt D)^{2s-1}\,\frac{\Gamma(1-s)}{\Gamma(s)}\,Z_Q(1-s)$ together with
+$\zeta'(-2k)=(-1)^k(2k)!\,\zeta(2k+1)/(2(2\pi)^{2k})$. The expansion of $P$ uses $N=\mathcal A-1+O(e^{-c/t})$.
+\end{proof}
+
+\subsection{Reading the formula}
+
+\paragraph{The correlation cancels.} The quadratic form enters the leading term of $\Nprim$ only through $\mathcal A$, and the same
+$\mathcal A$ is the leading term of $N$. For a Gaussian of correlation $r$ this is the factor $\sqrt{1-r^2}$, which rescales the area
+and cancels in the fraction: the limit is $6/\pi^2$ for every $r$. This is the analytic content of item~3 of
+Observation~\ref{obs:blocks}. The correlation survives in the corrections, through $1/\mathcal A$ and through the values of $\Gt$ at the zeros.
+
+\paragraph{The centre.} The term $2E_0$ is the contribution of the origin, which is excluded from the count but is the common
+endpoint of every ray of multiples. For a centred Gaussian it gives the correction $(2+6/\pi^2)/\mathcal A$, positive and of order
+$\lambda^{-2}$. The block degrees of Section~\ref{sec:blocks} are not centred: their mean is half the number of quanta of the block,
+several standard deviations away from the origin, and it recedes as the block grows. Then $E_0$ is negligible, and what remains is the sum over
+zeros, of order $\lambda^{-3/2}$ and oscillating in $\ln\lambda$, and trivial terms of order $\lambda^{-4}$. Growing blocks are not
+exactly a dilation, since their centre grows as the area of the block and their width as its side; the rates of item~3 are proved
+along dilations only.
+
+\paragraph{One direction is not enough.} The theorem needs a positive definite $Q$: the law must be spread in both directions of the
+plane. The splittings of a fixed volume are the degenerate case of a Gaussian supported on the line $a+b=N$, to which the theorem does not apply;
+Section~\ref{sec:arith} and Observation~\ref{obs:torus} show that the conclusion fails there. In the runs of Section~\ref{sec:torus} the volume
+fluctuates by $2$ to $4$ units, the law is spread across the line and along it, and the primitive fraction is that of the corresponding Gaussian (Table~\ref{tab:torus}).
+
+\paragraph{Numerical checks.} The script \texttt{explicit\_formula.py} compares the formulas with exact sums over the lattice.
+\begin{itemize}
+\item Centred, $r=0$ and $r=-0.4$, $\sigma=10$, $20$, $40$, $80$: the residual $\Nprim-\mathcal A/\zeta(2)-2$ ranges from
+$-1.7\times10^{-2}$ to $+1.5\times10^{-3}$ and is reproduced to six significant digits by the first $30$ pairs of zeros and the terms
+$k=1,2$ of~\eqref{eq:centred}. The correction $(2+6/\pi^2)/\mathcal A$ describes $P-6/\pi^2$ to $5\%$ in this range, because the
+coefficients of the zeros carry the factor $|\Gamma(\rho/2)|\simeq e^{-\pi|\im\rho|/4}\lesssim10^{-5}$; but at $\sigma=80$, $r=0$ the
+zeros already contribute $+1.78\times10^{-3}$ to a residual of $+1.53\times10^{-3}$.
+\item Off centre, five centres from $(0,0)$ to $(10,10)$ with $\sigma=4$ and $5$, $r=0$ and $-0.4$: with $200$ pairs of zeros and six
+trivial terms, \eqref{eq:explicit} holds to $4\times10^{-9}$ on values of $\Nprim$ between $60$ and $100$ (Table~\ref{tab:off}). At the centre
+$(10,10)$ the residual $-0.064$ is carried by the zeros ($-0.062$), not by the trivial terms ($-0.002$).
+\item Dilation: the zero part of the exact counts at $\lambda=2$ and $3$ is predicted to $10^{-9}$ from the transform computed at
+$\lambda=1$, through the factors $\lambda^\rho$.
+\item The terms of the sum over zeros decay like $e^{-0.82\,\im\rho}$ in the example tested, in accordance with item~1.
+\item Along the ray $\sigma=0.5\lambda$, $m=(3\lambda,3\lambda)$, $r=-0.4$, for $1\le\lambda\le64$, the product
+$\lambda^{3/2}|P-6/\pi^2|$ stays below $0.36$, and below $0.24$ for $\lambda\ge1.5$, and the correction changes sign repeatedly (Figure~\ref{fig:fixedN}, right).
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$\sigma$ & $r$ & $m$ & $\Nprim$ (exact) & residual & zeros & trivial terms & error\\
+\midrule
+5 & $0$ & $(0,0)$ & 97.429499 & $-6.347\times10^{-2}$ & $-3.87\times10^{-4}$ & $-6.31\times10^{-2}$ & $3\times10^{-9}$\\
+5 & $0$ & $(3.3,1.7)$ & 96.977412 & $-3.379\times10^{-2}$ & $+7.14\times10^{-4}$ & $-3.45\times10^{-2}$ & $3\times10^{-9}$\\
+5 & $-0.4$ & $(6.2,4.9)$ & 87.800226 & $+2.599\times10^{-2}$ & $+8.10\times10^{-3}$ & $+1.79\times10^{-2}$ & $3\times10^{-9}$\\
+4 & $0$ & $(10,10)$ & 61.055263 & $-6.410\times10^{-2}$ & $-6.25\times10^{-2}$ & $-1.6\times10^{-3}$ & $2\times10^{-9}$\\
+4 & $0$ & $(10,9)$ & 61.075489 & $-4.700\times10^{-2}$ & $-5.00\times10^{-2}$ & $+3.0\times10^{-3}$ & $2\times10^{-9}$\\
+\bottomrule
+\end{tabular}
+\caption{The explicit formula~\eqref{eq:explicit} against exact lattice sums. ``Residual'' is $\Nprim-\mathcal A/\zeta(2)-2E_0$;
+``zeros'' is the sum over the first $200$ pairs of zeros, ``trivial terms'' the sum over $k\le6$, and ``error'' the difference.}
+\label{tab:off}
+\end{table}
+
+\subsection{Absolute convergence in blocks}
+
+The sum over zeros in~\eqref{eq:explicit} is a limit of partial sums at the heights $T_n$. Grouped by these heights it converges
+absolutely, with no hypothesis.
+
+\begin{proposition}\label{prop:blocks}
+Let $T_n$ be the heights of Theorem~\ref{thm:explicit}, and let $B_n$ be the sum of the residues of $\Gt/\zeta$ at the nontrivial zeros
+with $T_n\le|\im\rho|<T_{n+1}$.
+\begin{enumerate}
+\item For every $\theta<\pi/4$ there is $C$ with $|B_n|\le C\,e^{C\log^2n-\theta n}$. In particular $\sum_n|B_n|<\infty$.
+\item If the zeros are simple and $J(T)=\sum_{0<\im\rho\le T}|\zeta'(\rho)|^{-1}=O(e^{cT})$ for some $c<\pi/4$, the sum over zeros
+converges absolutely term by term. This holds under the weak Mertens hypothesis.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Item 1.} $B_n$ is the sum of $\frac1{2\pi i}\oint\Gt/\zeta\,ds$ around the two rectangles $[-1,2]\times[\pm T_n,\pm T_{n+1}]$, which contain no
+trivial zero and no pole of $\Gt$. On the horizontal sides $1/|\zeta|\le e^{C\log^2T_n}$ by the choice of the heights. On
+$\re s=2$, $1/|\zeta|\le\zeta(2)/\zeta(4)$, and on $\re s=-1$ the functional equation gives $1/|\zeta|=O(|y|^{-3/2})$. By item~1 of
+Theorem~\ref{thm:explicit}, $|\Gt|\le Ce^{-\theta|y|}$ on the rectangle. The sides have length at most $3$ and $2$.
+\emph{Item 2.} $|\Gt(\rho)/\zeta'(\rho)|\le Ce^{-\theta\,\im\rho}/|\zeta'(\rho)|$ and, by partial summation,
+$\sum_{\im\rho>0}e^{-\theta\,\im\rho}|\zeta'(\rho)|^{-1}=\theta\int_0^\infty J(T)e^{-\theta T}dT<\infty$ for $c<\theta<\pi/4$. The weak Mertens
+hypothesis implies that the zeros are simple and that $\sum_\rho|\rho\,\zeta'(\rho)|^{-2}$ converges~\cite[\S14.29]{Titchmarsh1986};
+then $\sum_{0<\im\rho\le T}|\zeta'(\rho)|^{-2}=O(T^2)$ and, by the Cauchy--Schwarz inequality and the count of zeros,
+$J(T)=O(T^{3/2}\log^{1/2}T)$.
+\end{proof}
+
+Term-by-term absolute convergence without a hypothesis is out of reach: an upper bound for $J(T)$ over all zeros would imply that the
+zeros are simple. Conditional bounds for such negative moments are known over subfamilies of
+zeros~\cite{BuiFloreaMilinovich2024}, and the conjectured size $\sum_{0<\im\rho\le T}|\zeta'(\rho)|^{-2}\sim3T/\pi^3$~\cite{Gonek1989,Hejhal1989}
+is far from the exponential growth that would be needed to spoil the convergence. The obstruction is close pairs of zeros: two zeros
+at distance $\eta$ have $|\zeta'(\rho)|$ of order $\eta$, their residues are each of order $1/\eta$ while their sum is not, and the blocks
+of the proposition keep such pairs together. The script \texttt{block\_convergence.py} checks the identity between a block of seven
+zeros and its contour integral to $3\times10^{-15}$; finds, in each of seven windows $[n,n+1]$ between $n=50$ and $n=1400$, a height at
+which $|\zeta|\ge0.74$ on the whole segment $-1\le\sigma\le2$; and finds on the first thousand zeros
+$\sum|\zeta'(\rho)|^{-2}/T=0.095$ at $T=1419$, against $3/\pi^3=0.097$, the smallest value $|\zeta'(\rho)|=0.62$ being attained at
+the closest pair, $\im\rho=1329.04$ and $1329.21$, where the local median is $4.2$.
+
+\paragraph{What the formula is not.} It is not a route to the Riemann hypothesis. A zero off the critical line would change the exponent
+in~\eqref{eq:rate2}, but its contribution is suppressed by $e^{-\pi|\im\rho|/4}$, and the formula is the classical explicit formula in
+another dress. What it gives is a precise statement of how the arithmetic of two fluctuating integers depends on the zeros.
+
+% =====================================================================================================
+\section{Discussion and limits}\label{sec:limits}
+
+The question was whether the two degrees of a constrained pair of maps must decorrelate before their coprimality becomes that of
+independent integers. In the model studied here the answer has two parts. In the sense of correlation the degrees never decorrelate:
+the constraint makes them anticorrelated at the lattice scale, and area laws carry the same coefficient to every scale. But
+decorrelation is not what coprimality needs. It needs the joint law of the pair to be spread over a few integers in both directions
+of the plane, and then the fraction of primitive pairs is $6/\pi^2$ up to corrections that Theorem~\ref{thm:explicit} expresses through
+the zeros of $\zeta$. In the lattice model this happens for blocks of $2.5$ to $5$ quantum lengths, $6$ to $23$ quanta, and the
+onset depends little on the coupling when sizes are measured in quantum lengths. The plateau is therefore robust to the choice of
+the coarse-graining scale, to the correlation between the degrees, and to the law of the splittings, which is far from uniform both
+on the lattice and semiclassically.
+
+The limits of the work are the following.
+\begin{itemize}
+\item The ensemble~\eqref{eq:measure} is a choice. A different measure on pairs of maps would change the correlations;
+Theorem~\ref{thm:explicit} suggests it would not change the plateau as long as the degrees fluctuate and are roughly Gaussian, but this
+is not shown.
+\item Everything is two-dimensional. In the four-dimensional construction of~\cite{CCMprl,CCMjhep} the maps go to $S^4$; no result
+of Sections~\ref{sec:blocks} to~\ref{sec:moduli} is established there. Theorem~\ref{thm:explicit} does not depend on the dimension,
+since it concerns pairs of integers.
+\item The step from the Monte Carlo to the theorem is numerical: the measured primitive fractions agree with those of Gaussians
+with the measured moments, to $0.009$ for blocks and within errors for the whole torus. We do not prove a local limit theorem for the block
+degrees.
+\item The integer degrees of a block are defined by rounding a charge whose fractional part is uniformly distributed. The
+insensitivity to the rounding convention is checked only above $1.5$ units of fluctuation.
+\item One lattice size, $L=96$, is used for blocks. Blocks of side $L/4$ and more are affected by the integrality of the total
+charges. The run at $\beta=1.5$ is not fully equilibrated, and at $\beta\ge1$ the jackknife bins hold only a few autocorrelation times, so
+the errors there are underestimated.
+\item The splittings of the whole torus are measured on small lattices, $L\le16$, at $\beta\le1$. At larger $\beta$ the topology freezes
+under local updates. The semiclassical weight of Section~\ref{sec:moduli} ignores the fluctuation determinant and relies on a volume
+formula whose general proof is a preprint; the crossover between the two regimes is not computed.
+\item At fixed volume there is no plateau (Observation~\ref{obs:torus}, Proposition~\ref{prop:moduli}). The law of the volume itself is
+measured on the lattice but not derived semiclassically, and the averages of Proposition~\ref{prop:moduli} assume one.
+\item In~\eqref{eq:explicit} the sum over zeros converges as a limit of partial sums at suitable heights and absolutely in blocks;
+term by term it needs bounds on negative moments of $\zeta'(\rho)$ that are not known.
+\end{itemize}
+
+% =====================================================================================================
+\section*{Declarations}
+
+\paragraph{Data and code availability.} The code, the stored Monte Carlo data and the LaTeX source of this paper are available at
+\url{https://github.com/hugohertault/primitive-pairs-plateau}; see Appendix~\ref{app:code}.
+
+\paragraph{Funding and competing interests.} No funding was received. The author declares no conflict of interest.
+
+\paragraph{AI use declaration.} A generative AI assistant (Claude, Anthropic) was used for literature search, for writing and
+running the simulation and verification code, and for drafting and editing the text. The author directed the work, checked the
+results and takes full responsibility for the content.
+
+\appendix
+\section{Code and data}\label{app:code}
+
+The repository contains six scripts (Python~3 with NumPy, mpmath, SymPy and Matplotlib), each of which prints the numbers quoted in
+the paper followed by a list of checks that pass or fail; all $60$ checks pass.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+script & content & checks\\
+\midrule
+\texttt{arithmetic.py} & Lemmas~\ref{lem:residues} and~\ref{lem:window}, equation~\eqref{eq:twop} & 8\\
+\texttt{mc\_blocks.py} & Observation~\ref{obs:blocks}, Table~\ref{tab:blocks} & 10\\
+\texttt{mc\_splittings.py} & Observation~\ref{obs:torus}, Tables~\ref{tab:torus} and~\ref{tab:fixedN} & 12\\
+\texttt{moduli\_weight.py} & equations~\eqref{eq:vol} and~\eqref{eq:weight}, Proposition~\ref{prop:moduli} & 12\\
+\texttt{explicit\_formula.py} & Theorem~\ref{thm:explicit}, Corollary~\ref{cor:centred}, Table~\ref{tab:off} & 14\\
+\texttt{block\_convergence.py} & Proposition~\ref{prop:blocks} & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Monte Carlo data are stored in the repository, and the two Monte Carlo scripts analyse the stored data by default. With the
+option \texttt{--run} they regenerate them from fixed seeds: about ten minutes on four cores for the block runs, and ten to twenty
+minutes per run for the splittings. The module \texttt{sigma\_model.py} holds the simulation, \texttt{gaussian\_pairs.py} the lattice
+sums and the Mellin transform, and \texttt{make\_figures.py} draws the two figures. The ordinates of the first thousand zeros of
+$\zeta$ are computed with mpmath and cached.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Baptista2011} J.~M.~Baptista, \emph{On the $L^2$-metric of vortex moduli spaces}, Nucl.\ Phys.\ B 844 (2011) 308--333 [arXiv:1003.1296].
+
+\bibitem{BelavinPolyakov1975} A.~A.~Belavin and A.~M.~Polyakov, \emph{Metastable states of two-dimensional isotropic ferromagnets}, JETP Lett.\ 22 (1975) 245.
+
+\bibitem{BergLuscher1981} B.~Berg and M.~L\"uscher, \emph{Definition and statistical distributions of a topological number in the lattice O(3) $\sigma$-model}, Nucl.\ Phys.\ B 190 (1981) 412.
+
+\bibitem{Bietenholz2010} W.~Bietenholz, U.~Gerber, M.~Pepe and U.-J.~Wiese, \emph{Topological lattice actions}, JHEP 12 (2010) 020 [arXiv:1009.2146].
+
+\bibitem{BuiFloreaMilinovich2024} H.~M.~Bui, A.~Florea and M.~B.~Milinovich, \emph{Negative discrete moments of the derivative of the Riemann zeta-function}, Bull.\ London Math.\ Soc.\ (2024), doi:10.1112/blms.13092 [arXiv:2310.03949].
+
+\bibitem{CCMjhep} A.~H.~Chamseddine, A.~Connes and V.~Mukhanov, \emph{Geometry and the quantum: basics}, JHEP 12 (2014) 098 [arXiv:1411.0977].
+
+\bibitem{CCMprl} A.~H.~Chamseddine, A.~Connes and V.~Mukhanov, \emph{Quanta of geometry: noncommutative aspects}, Phys.\ Rev.\ Lett.\ 114 (2015) 091302 [arXiv:1409.2471].
+
+\bibitem{Chamseddine2017} A.~H.~Chamseddine, \emph{Quanta of space-time and axiomatization of physics}, in \emph{Foundations of Mathematics and Physics One Century After Hilbert} (Springer, 2018), doi:10.1007/978-3-319-64813-2\_9 [arXiv:1702.08180].
+
+\bibitem{CFF2019} J.~Cilleruelo, J.~L.~Fern\'andez and P.~Fern\'andez, \emph{Visible lattice points in random walks}, European J.\ Combin.\ 75 (2019) 92--112 [arXiv:1512.04722].
+
+\bibitem{Davenport2000} H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Montgomery, Graduate Texts in Mathematics 74 (Springer, 2000).
+
+\bibitem{Dirichlet1849} P.~G.~L.~Dirichlet, \emph{\"Uber die Bestimmung der mittleren Werthe in der Zahlentheorie}, Abh.\ K\"onigl.\ Preuss.\ Akad.\ Wiss.\ Berlin (1849) 69.
+
+\bibitem{Epstein1903} P.~Epstein, \emph{Zur Theorie allgemeiner Zetafunctionen}, Math.\ Ann.\ 56 (1903) 615.
+
+\bibitem{FateevFrolovSchwarz1979} V.~A.~Fateev, I.~V.~Frolov and A.~S.~Schwarz, \emph{Quantum fluctuations of instantons in the nonlinear $\sigma$ model}, Nucl.\ Phys.\ B 154 (1979) 1--20.
+
+\bibitem{Gonek1989} S.~M.~Gonek, \emph{On negative moments of the Riemann zeta-function}, Mathematika 36 (1989) 71.
+
+\bibitem{HardyWright2008} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., revised by D.~R.~Heath-Brown and J.~H.~Silverman (Oxford University Press, 2008).
+
+\bibitem{Hejhal1989} D.~A.~Hejhal, \emph{On the distribution of $\log|\zeta'(\frac12+it)|$}, in \emph{Number Theory, Trace Formulas and Discrete Groups} (Academic Press, 1989) 343.
+
+\bibitem{HongWuZhu2023} J.~Hong, X.~Wu and S.~Zhu, \emph{Binomial pmf among arithmetic progressions and sieved sets in random walks}, arXiv:2307.02750 (2023).
+
+\bibitem{HuxleyNowak1996} M.~N.~Huxley and W.~G.~Nowak, \emph{Primitive lattice points in convex planar domains}, Acta Arith.\ 76 (1996) 271--283.
+
+\bibitem{Liu2015} C.-C.~Liu, \emph{The $L^2$ volume of the space of holomorphic maps from K\"ahler Riemann surfaces to $\mathbb{CP}^k$}, arXiv:1504.01021 (2015).
+
+\bibitem{Luscher1982} M.~L\"uscher, \emph{Does the topological susceptibility in lattice $\sigma$ models scale according to the perturbative renormalization group?}, Nucl.\ Phys.\ B 200 (1982) 61.
+
+\bibitem{Mertens1874} F.~Mertens, \emph{Ueber einige asymptotische Gesetze der Zahlentheorie}, J.\ Reine Angew.\ Math.\ 77 (1874) 289.
+
+\bibitem{Metropolis1953} N.~Metropolis, A.~W.~Rosenbluth, M.~N.~Rosenbluth, A.~H.~Teller and E.~Teller, \emph{Equation of state calculations by fast computing machines}, J.\ Chem.\ Phys.\ 21 (1953) 1087.
+
+\bibitem{Polyakov1975} A.~M.~Polyakov, \emph{Interaction of Goldstone particles in two dimensions. Applications to ferromagnets and massive Yang--Mills fields}, Phys.\ Lett.\ B 59 (1975) 79.
+
+\bibitem{ShahManton1994} P.~A.~Shah and N.~S.~Manton, \emph{Thermodynamics of vortices in the plane}, J.\ Math.\ Phys.\ 35 (1994) 1171 [arXiv:hep-th/9307165].
+
+\bibitem{Speight2011} J.~M.~Speight, \emph{The volume of the space of holomorphic maps from $S^2$ to $\mathbb{CP}^k$}, J.\ Geom.\ Phys.\ 61 (2011) 77--84 [arXiv:1003.5556].
+
+\bibitem{Titchmarsh1986} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-Function}, 2nd ed., revised by D.~R.~Heath-Brown (Oxford University Press, 1986).
+
+\bibitem{Witten1996} E.~Witten, \emph{Bound states of strings and $p$-branes}, Nucl.\ Phys.\ B 460 (1996) 335 [arXiv:hep-th/9510135].
+
+\bibitem{Wu2002} J.~Wu, \emph{On the primitive circle problem}, Monatsh.\ Math.\ 135 (2002) 69--81.
+
+\end{thebibliography}
+
+\end{document}
