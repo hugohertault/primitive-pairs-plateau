@@ -61,3 +61,14 @@ The stored splitting runs are `L = 8` with `beta = 1, 1.5, 2, 3` (200000 sweeps)
 reproduce the stored data exactly.
 
 To compile the paper: `cd paper && pdflatex primitive_pairs.tex` (twice).
+
+## Contributors
+
+* **Hugo Hertault**: author of the paper; directed the work, checked the results and takes full responsibility for the content.
+* **Claude** (Anthropic): AI assistant; literature search, simulation and verification code, drafting and editing.
+
+## Licence
+
+Code: MIT (see `LICENSE`). Paper text and figures: CC BY 4.0.
+
+© Hugo Hertault, 2026.
