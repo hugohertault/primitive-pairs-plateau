@@ -45,7 +45,23 @@ def Nprim_direct(sig, r, m):
     return math.fsum(w[np.gcd(X, Y) == 1].ravel()), math.fsum(w.ravel())
 
 
-def make_Gt(sig, r, m, nu=40000):
+def window_fraction(s1, s2, r, m):
+    """Coprime fraction of the nonzero pairs weighted by the Gaussian of widths (s1, s2), correlation r and centre m,
+    summed over a window of 12 conditional widths around the centre (for centres far from the origin)."""
+    R1 = int(12*s1/math.sqrt(1-abs(r))) + 2; R2 = int(12*s2/math.sqrt(1-abs(r))) + 2
+    a = np.arange(round(m[0])-R1, round(m[0])+R1+1); c = np.arange(round(m[1])-R2, round(m[1])+R2+1)
+    X, Y = np.meshgrid(a, c, indexing='ij'); x, y = (X-m[0])/s1, (Y-m[1])/s2
+    w = np.exp(-(x*x - 2*r*x*y + y*y)/(2*(1-r*r))); w[(X == 0) & (Y == 0)] = 0
+    return float(w[np.gcd(X, Y) == 1].sum()/w.sum())
+
+
+def simpson(f, h):
+    """Composite Simpson 1/3 rule on an odd number of equally spaced points."""
+    assert len(f) % 2 == 1, "Simpson's rule needs an even number of intervals"
+    return h/3*(f[0] + f[-1] + 4*f[1:-1:2].sum() + 2*f[2:-1:2].sum())
+
+
+def make_Gt(sig, r, m, nu=40001):
     """Mellin transform Gt(s) of the dilation profile, as a function of complex s; also returns A, E0, t."""
     t, M, Minv, D, A = forms(sig, r); m = np.array(m, float); Qm = m@M@m; E0 = math.exp(-t*Qm)
     Rm = math.hypot(*m) + 12*sig/math.sqrt(1-abs(r)); R = int(Rm) + 2
@@ -59,7 +75,7 @@ def make_Gt(sig, r, m, nu=40000):
     Qs = np.einsum('ni,ij,nj->n', xi, Minv, xi); ph = xi@m
     with np.errstate(under='ignore'):
         H = (A/xl**2)*(np.cos(2*np.pi*ph/xl[:, None])*np.exp(-np.pi**2*Qs/(t*xl[:, None]**2))).sum(1)
-    simp = lambda f, h: h/3*(f[0] + f[-1] + 4*f[1:-1:2].sum() + 2*f[2:-1:2].sum())
+    simp = simpson
 
     def Gt(s):
         s = complex(s)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The explicit formula for primitive Gaussian pairs (Section 6 of the paper, Theorem 1, Tables 4 and 5).
+"""The explicit formula for primitive Gaussian pairs (Section 7 of the paper, Theorem 1, Proposition 2, Table 6).
 
     N_prim(t, m) = A/zeta(2) + 2 E0 + sum_rho Gt(rho)/zeta'(rho) + sum_{k>=1} Gt(-2k)/zeta'(-2k)
 
@@ -10,7 +10,7 @@ Notation and numerical method: gaussian_pairs.py.   Run: python3 explicit_formul
 import sys, os, math
 import numpy as np, mpmath as mp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gaussian_pairs import load_zeros, forms, Nprim_direct, make_Gt, zero_terms, triv_terms, ZQ
+from gaussian_pairs import load_zeros, forms, Nprim_direct, make_Gt, zero_terms, triv_terms, ZQ, simpson, window_fraction
 
 mp.mp.dps = 20
 GAM = load_zeros()
@@ -37,9 +37,10 @@ for r in (0.0, -0.4):
         resid = Np - A*C6 - 2
         rows.append((r, sig, Np/Nt, Nt-(A-1), resid, float(zt+tr), float(zt), A))
         print(f"   {r:+.1f}  {sig:3d}   {Np/Nt:.7f}   {Nt-(A-1):+.1e}     {resid:+.5e}                  {float(zt+tr):+.5e}      {float(zt):+.3e}")
-check("centred: N = A - 1 and N_prim = A/zeta(2) + 2 + (30 pairs of zeros) + (trivial terms k = 1, 2) to six significant "
-      "digits of the residual, r = 0 and -0.4, sigma = 10..80",
-      all(abs(w[3]) < 1e-6 and abs(w[4]-w[5]) < 1e-5*abs(w[4]) + 1e-9*w[7] for w in rows))
+rel = max(abs(w[4]-w[5])/abs(w[4]) for w in rows); ab = max(abs(w[4]-w[5]) for w in rows)
+check(f"centred: N = A - 1 and N_prim = A/zeta(2) + 2 + (30 pairs of zeros) + (trivial terms k = 1, 2): largest error {ab:.1e} on N_prim, "
+      f"{rel:.1e} relative to the residual (r = 0 and -0.4, sigma = 10..80)",
+      all(abs(w[3]) < 1e-6 for w in rows) and rel < 2e-5)
 check("centred: P - 6/pi^2 = (2 + 6/pi^2)/A within 5% (sigma = 10..80, both correlations)",
       all(abs((w[2]-C6)/((2+C6)/w[7]) - 1) < 0.05 for w in rows))
 w80 = [w for w in rows if w[0] == 0.0 and w[1] == 80][0]
@@ -61,6 +62,8 @@ check(f"centred, sigma = 2: the series of trivial terms converges faster than ge
       all(rat[i+1] < rat[i] for i in range(len(rat)-1)) and rat[-1] < 0.05)
 
 # 3. the quadrature of the Mellin transform reproduces Gamma * Epstein at m = 0
+sv = simpson(np.ones(40001), 1/40000)
+check(f"Simpson's rule on 40001 points integrates a constant on [0, 1] to {sv:.15f}", abs(sv-1) < 1e-14)
 Gt0, A0, E00, t0 = make_Gt(5, 0.0, (0.0, 0.0))
 
 
@@ -125,12 +128,31 @@ check(f"dilation law: the zero part at lam = 2, 3 is predicted from the profile 
 print("\nApproach to 6/pi^2 along the ray sigma = 0.5 lam, m = (3 lam, 3 lam), r = -0.4 (E0 = exp(-60) at every lam):")
 print("   lam    sigma    P - 6/pi^2      lam |P - 6/pi^2|   lam^1.5 |P - 6/pi^2|")
 ray = []
-for lam in (1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64):
+for lam in (1, 1.5, 2, 3, 4, 5, 6, 8, 12, 16, 24, 32, 48, 64):
     Np, Nt = Nprim_direct(0.5*lam, -0.4, (3.0*lam, 3.0*lam)); d = Np/Nt - C6; ray.append((lam, d))
     print(f"   {lam:5.1f}  {0.5*lam:5.2f}   {d:+.3e}      {lam*abs(d):.4f}             {lam**1.5*abs(d):.4f}")
-check("unconditional rate: lam |P - 6/pi^2| stays bounded (below 0.5) along the ray, lam = 1..64", all(l*abs(d) < 0.5 for l, d in ray))
-check("rate under RH: lam^(3/2) |P - 6/pi^2| stays bounded (below 0.5) along the ray, lam = 1..64", all(l**1.5*abs(d) < 0.5 for l, d in ray))
-sg = [np.sign(d) for l, d in ray]
-check("the correction changes sign along the ray (it oscillates in log lam)", any(sg[i] != sg[i+1] for i in range(len(sg)-1)))
+grid = np.exp(np.linspace(0, math.log(64), 481)); fine = []
+for lam in grid:
+    Np, Nt = Nprim_direct(0.5*lam, -0.4, (3.0*lam, 3.0*lam)); fine.append(Np/Nt - C6)
+fine = np.array(fine); p1 = grid*np.abs(fine); p15 = grid**1.5*np.abs(fine); late = grid >= 1.5
+print(f"   grid of {len(grid)} values of lam, equally spaced in log lam between 1 and 64:")
+print(f"   max lam |P - 6/pi^2| = {p1.max():.4f} at lam = {grid[p1.argmax()]:.2f};  max lam^1.5 |P - 6/pi^2| = {p15.max():.4f} at lam = {grid[p15.argmax()]:.2f};"
+      f"  for lam >= 1.5: {p15[late].max():.4f} at lam = {grid[late][p15[late].argmax()]:.2f}")
+check("unconditional rate: lam |P - 6/pi^2| below 0.5 on the sampled grid, lam = 1..64", p1.max() < 0.5 and all(l*abs(d) < 0.5 for l, d in ray))
+check(f"lam^(3/2) |P - 6/pi^2| below 0.5 on the sampled grid; its largest value for lam >= 1.5 is {p15[late].max():.3f}, above 0.24 "
+      f"(at lam = 5 it is {5**1.5*abs(dict(ray)[5]):.4f})", p15.max() < 0.5 and p15[late].max() > 0.24 and 5**1.5*abs(dict(ray)[5]) > 0.24)
+ns = int((np.sign(fine[1:]) != np.sign(fine[:-1])).sum())
+check(f"the correction changes sign {ns} times on the grid (it oscillates in log lam)", ns >= 5)
+
+# 9. centre growing like the square of the width (Proposition 2): widths lam, centre (0.3 lam^2, 0.3 lam^2), r = -0.4,
+#    which is the growth of the block charges (centre ~ area, width ~ side)
+print("\nCentre growing as lam^2: widths lam, centre (0.3 lam^2, 0.3 lam^2), r = -0.4:")
+traj = []
+for lam in np.unique(np.round(np.exp(np.linspace(0, math.log(100), 120)), 2)):
+    traj.append((lam, window_fraction(lam, lam, -0.4, (0.3*lam*lam, 0.3*lam*lam)) - C6))
+traj = np.array(traj); q = traj[:, 0]*np.abs(traj[:, 1])/np.log(traj[:, 0]+math.e)
+for lam, d in traj[::17]: print(f"   lam = {lam:6.2f}   P - 6/pi^2 = {d:+.3e}   lam |P - 6/pi^2| / ln(lam + e) = {lam*abs(d)/math.log(lam+math.e):.4f}")
+check(f"Proposition 2: lam |P - 6/pi^2| / ln(lam + e) <= {q.max():.3f} on {len(traj)} values of lam between 1 and 100, "
+      f"and <= {q[traj[:, 0] >= 5].max():.4f} for lam >= 5", q.max() < 0.5 and q[traj[:, 0] >= 5].max() < 0.006)
 print(f"\n{sum(res)} PASS, {len(res)-sum(res)} FAIL")
 sys.exit(0 if all(res) else 1)

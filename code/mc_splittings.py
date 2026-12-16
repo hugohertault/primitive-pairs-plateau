@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How the total volume of the torus splits between the two maps (Section 4 of the paper, Tables 2 and 3).
+"""How the total volume of the torus splits between the two maps (Section 5 of the paper, Tables 4 and 5).
 
 Total degrees (a, b) = (deg phi, deg psi) of the whole periodic L x L torus in the ensemble of sigma_model.py; the
 volume is N = a + b.  After relaxation and 2000 thermalisation sweeps the total charges are recorded every 2 sweeps.
@@ -45,9 +45,13 @@ def phi_ratio(n):
     return sum(gcd(k, n) == 1 for k in range(1, n+1)) / n
 
 
+T19 = 2.093024      # 97.5% quantile of Student's law with 19 degrees of freedom
+
+
 def blocked(x, nb=20):
+    """Mean and standard error from nb consecutive batches (sample standard deviation of the batch means)."""
     m = [v.mean() for v in np.array_split(np.asarray(x, float), nb)]
-    return float(np.mean(m)), float(np.std(m)/math.sqrt(nb))
+    return float(np.mean(m)), float(np.std(m, ddof=1)/math.sqrt(nb))
 
 
 def tau_int(x, wmax=5000):
@@ -90,6 +94,8 @@ for f in sorted(glob.glob(os.path.join(DATA, 'split_L*_s1.json.gz'))):
              changes=int((np.diff(a) != 0).sum()), corr=float(np.corrcoef(a, b)[0, 1]), tau=tau_int(a),
              ratio=float(np.mean(ratios)), ratio_u=float(np.max(ratios_u)), sd_cond=(min(narrow), max(narrow)),
              P=blocked(pr), F=blocked(phi), D=blocked(pr - phi), asym=blocked(a - b), cond=cond,
+             vol_share=float((N*pr).mean()/N.mean()),
+             div={q: (float(((a % q == 0) & (b % q == 0)).mean()), float((a % q == 0).mean()*(b % q == 0).mean())) for q in (2, 3, 5)},
              G2=gauss_2d(a.mean(), b.mean(), np.cov(a, b)) if a.std() > 0.3 else float('nan'))
     S[(d['L'], d['beta'])] = r
     print(f"L={r['L']:2d} beta={r['beta']}: samples={r['n']} <N>={r['Nm']:.1f} sd(N)={r['sdN']:.2f} changes of a={r['changes']} "
@@ -97,6 +103,11 @@ for f in sorted(glob.glob(os.path.join(DATA, 'split_L*_s1.json.gz'))):
           f"= {r['ratio']:.2f} x sqrt(N)/2  (<= {r['ratio_u']:.2f} x uniform)  min(a,b)/N >= {r['minfrac']:.2f}\n"
           f"     P_prim={r['P'][0]:.3f}({r['P'][1]:.3f})  <phi(N)/N>={r['F'][0]:.3f}({r['F'][1]:.3f})  diff={r['D'][0]:+.3f}({r['D'][1]:.3f})"
           f"  bivariate Gaussian={r['G2']:.3f}  <a-b>={r['asym'][0]:+.2f}({r['asym'][1]:.2f})")
+    if r['changes'] >= 1500:
+        print(f"     P_prim = {r['P'][0]:.5f}, 95% interval from 20 batches [{r['P'][0]-T19*r['P'][1]:.5f}, {r['P'][0]+T19*r['P'][1]:.5f}];"
+              f"  share of the volume in coprime configurations E[N I]/E[N] = {r['vol_share']:.5f}\n"
+              "     both degrees divisible by q, joint / product of marginals / 1/q^2: " +
+              "   ".join(f"q={q}: {r['div'][q][0]:.5f} / {r['div'][q][1]:.5f} / {1/q/q:.5f}" for q in (2, 3, 5)))
 big = [(12, 1.0), (12, 0.5), (16, 1.0), (16, 0.5)]
 eq = big + [(8, 1.0)]
 c6 = 6/math.pi**2
@@ -119,13 +130,24 @@ check("the smaller degree is at least 0.18 N in every equilibrium configuration"
 allc = [c for k in eq for c in S[k]['cond']]
 dphi = max(abs(c[3]-c[4]) for c in allc); dg = max(abs(c[3]-c[5]) for c in allc)
 rms = lambda i: math.sqrt(np.mean([(c[3]-c[i])**2 for c in allc]))
-check(f"at fixed N the primitive fraction is NOT phi(N)/N (max deviation {dphi:.2f}, rms {rms(4):.3f} over {len(allc)} volumes)", dphi > 0.25)
+nd = len({c[0] for c in allc})
+check(f"at fixed N the primitive fraction is NOT phi(N)/N (max deviation {dphi:.2f}, rms {rms(4):.4f} over {len(allc)} pairs (run, volume), "
+      f"{nd} distinct volumes)", dphi > 0.25)
 check(f"at fixed N it is that of a Gaussian of the measured width centred on N/2 (max deviation {dg:.3f}, rms {rms(5):.3f})",
       dg < 0.13 and rms(5) < 0.04)
+c38 = {k: [c for c in S[k]['cond'] if c[0] == 38][0] for k in ((12, 0.5), (16, 1.0))}
+check("the same volume N = 38 in two runs: P = %.6f at width %.3f (L = 12, beta = 0.5) and P = %.6f at width %.3f (L = 16, beta = 1); "
+      "phi(38)/38 = %.3f" % (c38[(12, 0.5)][3], c38[(12, 0.5)][2], c38[(16, 1.0)][3], c38[(16, 1.0)][2], c38[(12, 0.5)][4]),
+      c38[(12, 0.5)][3] - c38[(16, 1.0)][3] > 0.08)
 check("averaged over the run: primitive fraction = <phi(N)/N> within 2 sigma in the four large runs",
       all(abs(S[k]['D'][0]) < 2*S[k]['D'][1] for k in big))
-check("averaged over the run: primitive fraction within 0.01 of 6/pi^2 in the four large runs",
+check("averaged over the run: primitive fraction within 0.01 of 6/pi^2 in the four large runs (%s)" % ", ".join(f"{S[k]['P'][0]:.4f}" for k in big),
       all(abs(S[k]['P'][0] - c6) < 0.01 for k in big))
+ins = [k for k in big if abs(S[k]['P'][0] - c6) < T19*S[k]['P'][1]]
+check(f"6/pi^2 lies inside the 95% batch interval in {len(ins)} of the four large runs; outside for L = 16, beta = 0.5 "
+      f"(lower end {S[(16, 0.5)]['P'][0]-T19*S[(16, 0.5)]['P'][1]:.5f})", len(ins) == 3 and (16, 0.5) not in ins)
+dj = max(abs(S[k]['div'][q][0]-S[k]['div'][q][1]) for k in ((12, 0.5), (16, 0.5)) for q in (2, 3, 5))
+check(f"L = 12, 16 at beta = 0.5: both degrees divisible by q = 2, 3, 5 with the product of the marginal frequencies within {dj:.4f}", dj < 0.005)
 check("averaged over the run: primitive fraction = that of the bivariate Gaussian with the measured means and covariance, "
       "within 2 sigma, in the five equilibrium runs", all(abs(S[k]['P'][0] - S[k]['G2']) < 2*S[k]['P'][1] for k in eq))
 check("8x8, beta=1: conditional width below 1.05 and primitive fraction below <phi(N)/N> by more than 1.5 sigma",
